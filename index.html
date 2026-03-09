@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Derecho Procesal I - Frutiger Aero Study App</title>
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.4);
+            --glass-border: rgba(255, 255, 255, 0.7);
+            --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.2);
+            --text-main: #0c3b5e;
+            --text-light: #185a8a;
+            --accent: #00e5ff;
+            --accent-hover: #00b4cc;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            /* Frutiger Aero Background */
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 50%, #89f7fe 100%);
+            background-size: 200% 200%;
+            animation: gradientBG 15s ease infinite;
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Bubbles effect */
+        .bubble {
+            position: absolute;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), rgba(255,255,255,0.1));
+            border-radius: 50%;
+            box-shadow: inset 0 0 20px rgba(255,255,255,0.5);
+            animation: float 10s infinite ease-in-out;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(100vh) scale(0.5); opacity: 0; }
+            50% { opacity: 0.8; }
+            100% { transform: translateY(-20vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Layout */
+        #sidebar {
+            width: 300px;
+            height: 100vh;
+            padding: 20px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border-right: 1px solid var(--glass-border);
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+        }
+
+        #main-content {
+            flex-grow: 1;
+            height: 100vh;
+            position: relative;
+            padding: 80px 40px 40px 40px;
+            overflow-y: auto;
+        }
+
+        /* Top Navigation (Right aligned) */
+        #top-nav {
+            position: absolute;
+            top: 20px;
+            right: 40px;
+            display: flex;
+            gap: 15px;
+            z-index: 20;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--glass-shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+            display: none; /* Hidden by default */
+            animation: fadeIn 0.5s ease;
+        }
+
+        .glass-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Typography & Elements */
+        h1, h2, h3 {
+            color: #054a70;
+            margin-bottom: 15px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.8);
+        }
+        
+        h1 { border-bottom: 2px solid rgba(255,255,255,0.5); padding-bottom: 10px; }
+
+        p, ul, ol {
+            margin-bottom: 15px;
+            line-height: 1.6;
+            font-size: 1.05rem;
+        }
+
+        ul { padding-left: 20px; }
+
+        .highlight {
+            background: rgba(255, 255, 255, 0.6);
+            padding: 2px 5px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        /* Buttons & Menus */
+        .menu-btn, .nav-btn, .action-btn {
+            background: linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(255,255,255,0.3) 100%);
+            border: 1px solid rgba(255,255,255,0.9);
+            border-radius: 30px;
+            padding: 10px 20px;
+            color: #0c3b5e;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            text-shadow: 1px 1px 1px rgba(255,255,255,0.8);
+            font-size: 0.9rem;
+        }
+
+        .menu-btn { width: 100%; text-align: left; margin-bottom: 10px; padding: 12px 20px; border-radius: 15px; }
+
+        .menu-btn:hover, .nav-btn:hover, .action-btn:hover {
+            background: linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(200,240,255,0.6) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 229, 255, 0.3);
+        }
+
+        .menu-btn.active-menu {
+            background: linear-gradient(180deg, #e0f7fa 0%, #80deea 100%);
+            border-color: #00bcd4;
+        }
+
+        /* Quiz Styles */
+        .quiz-container { display: flex; flex-direction: column; gap: 20px; }
+        .question-card { background: rgba(255,255,255,0.5); padding: 20px; border-radius: 15px; border: 1px solid white; }
+        .options-list { list-style: none; padding: 0; margin-top: 15px; }
+        .option-btn {
+            display: block; width: 100%; text-align: left; padding: 10px 15px; margin-bottom: 8px;
+            background: rgba(255,255,255,0.7); border: 1px solid transparent; border-radius: 10px;
+            cursor: pointer; transition: 0.2s;
+        }
+        .option-btn:hover { background: white; border-color: var(--accent); }
+        .option-btn.correct { background: #c8e6c9; border-color: #4caf50; }
+        .option-btn.wrong { background: #ffcdd2; border-color: #f44336; }
+        .hint-btn { background: none; border: none; color: #0097a7; text-decoration: underline; cursor: pointer; font-size: 0.9rem; margin-top: 10px;}
+        .hint-text { display: none; margin-top: 10px; font-style: italic; color: #006064; font-size: 0.9rem; background: rgba(0, 229, 255, 0.1); padding: 10px; border-radius: 8px;}
+
+        /* Flashcards */
+        .flashcard-container { display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; perspective: 1000px; }
+        .flashcard {
+            width: 300px; height: 200px; position: relative; cursor: pointer;
+            transform-style: preserve-3d; transition: transform 0.6s cubic-bezier(0.4, 0.2, 0.2, 1);
+        }
+        .flashcard.flipped { transform: rotateY(180deg); }
+        .fc-face {
+            position: absolute; width: 100%; height: 100%; backface-visibility: hidden;
+            display: flex; align-items: center; justify-content: center; padding: 20px; text-align: center;
+            border-radius: 15px; background: rgba(255,255,255,0.6); border: 1px solid white;
+            box-shadow: var(--glass-shadow); backdrop-filter: blur(5px);
+        }
+        .fc-front { font-weight: bold; font-size: 1.2rem; color: #0277bd; }
+        .fc-back { transform: rotateY(180deg); font-size: 0.95rem; background: rgba(225, 245, 254, 0.8); }
+
+        /* Dashboard */
+        .dash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
+        .dash-card { background: rgba(255,255,255,0.5); padding: 20px; border-radius: 15px; text-align: center; border: 1px solid white; }
+        .dash-card h3 { font-size: 2rem; color: #00838f; margin: 10px 0; }
+
+        /* Important callouts */
+        .alert-box { border-left: 5px solid #ff9800; background: rgba(255, 152, 0, 0.1); padding: 15px; border-radius: 0 10px 10px 0; margin: 15px 0; }
+        .success-box { border-left: 5px solid #4caf50; background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 0 10px 10px 0; margin: 15px 0; }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+            #sidebar {
+                width: 100%;
+                height: auto;
+                flex-direction: row;
+                overflow-x: auto;
+                white-space: nowrap;
+                padding: 10px;
+                border-right: none;
+                border-bottom: 1px solid var(--glass-border);
+                -ms-overflow-style: none; /* IE and Edge */
+                scrollbar-width: none; /* Firefox */
+            }
+            #sidebar::-webkit-scrollbar {
+                display: none; /* Chrome, Safari and Opera */
+            }
+            #sidebar > div:first-child {
+                display: none; /* Oculta el título del índice para ahorrar espacio */
+            }
+            .menu-btn {
+                width: auto;
+                flex-shrink: 0;
+                margin-bottom: 0;
+                margin-right: 10px;
+                padding: 10px 15px;
+                font-size: 0.9rem;
+            }
+            #main-content {
+                padding: 20px;
+                padding-bottom: 40px;
+            }
+            #top-nav {
+                position: relative;
+                top: 0;
+                right: 0;
+                flex-wrap: wrap;
+                justify-content: center;
+                margin-bottom: 25px;
+                gap: 10px;
+            }
+            .nav-btn {
+                flex: 1 1 calc(50% - 10px);
+                font-size: 0.85rem;
+                padding: 10px;
+            }
+            .glass-panel {
+                padding: 20px;
+            }
+            .flashcard {
+                width: 100%;
+                max-width: 300px;
+            }
+            h1 { font-size: 1.6rem; }
+            h2 { font-size: 1.3rem; }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Decorative Bubbles -->
+    <div class="bubble" style="width: 50px; height: 50px; left: 10%; animation-duration: 8s;"></div>
+    <div class="bubble" style="width: 100px; height: 100px; left: 40%; animation-duration: 12s; animation-delay: 2s;"></div>
+    <div class="bubble" style="width: 70px; height: 70px; left: 80%; animation-duration: 10s; animation-delay: 1s;"></div>
+    <div class="bubble" style="width: 120px; height: 120px; left: 60%; animation-duration: 15s; animation-delay: 4s;"></div>
+
+    <!-- SIDEBAR -->
+    <div id="sidebar">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h2 style="color: #006064; text-shadow: none;">D. Procesal I</h2>
+            <p style="font-size: 0.8rem; color: #0097a7;">Índice de Materias</p>
+        </div>
+        
+        <button class="menu-btn" onclick="showView('t1')">1. Introducción y Conceptos</button>
+        <button class="menu-btn" onclick="showView('t2')">2. Principios y Sistemas</button>
+        <button class="menu-btn" onclick="showView('t3')">3. Jurisdicción</button>
+        <button class="menu-btn" onclick="showView('t4')">4. Competencia y Factores (Clave)</button>
+        <button class="menu-btn" onclick="showView('t5')">5. Sujetos y Partes</button>
+        <button class="menu-btn" onclick="showView('t6')">6. Litisconsorcio e Intervención</button>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div id="main-content">
+        <!-- TOP NAVIGATION -->
+        <div id="top-nav">
+            <button class="nav-btn" onclick="showView('dashboard')">📊 Dashboard</button>
+            <button class="nav-btn" onclick="showView('flashcards')">🗂️ Tarjetas Didácticas</button>
+            <button class="nav-btn" style="background: linear-gradient(180deg, #fff3e0 0%, #ffe0b2 100%);" onclick="showView('juris')">⚖️ Jurisprudencia</button>
+            <button class="nav-btn" style="background: linear-gradient(180deg, #e8f5e9 0%, #c8e6c9 100%); border-color: #4caf50;" onclick="showView('quiz')">📝 Simulador (Quiz)</button>
+        </div>
+
+        <!-- VIEWS -->
+
+        <!-- Dashboard -->
+        <div id="dashboard" class="glass-panel active">
+            <h1>Panel de Estudio - Derecho Procesal I</h1>
+            <p>Bienvenido al entorno de aprendizaje. Aquí tienes un resumen de tu material de estudio.</p>
+            <div class="dash-grid">
+                <div class="dash-card">
+                    <h4>Semanas Cubiertas</h4>
+                    <h3>1 a 5</h3>
+                    <p>Contenido completo integrado</p>
+                </div>
+                <div class="dash-card">
+                    <h4>Sentencias Analizadas</h4>
+                    <h3>3</h3>
+                    <p>Enfoque en problema jurídico</p>
+                </div>
+                <div class="dash-card">
+                    <h4>Preguntas de Simulador</h4>
+                    <h3>30</h3>
+                    <p>Enfoque en factores de competencia</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- TEMA 1 -->
+        <div id="t1" class="glass-panel">
+            <h1>1. Introducción al Derecho Procesal</h1>
+            <h2>Concepto Fundamental</h2>
+            <p>El concepto fundamental que da origen al Derecho Procesal es el <strong>conflicto</strong>. Mientras el Derecho Sustancial regula los derechos y obligaciones de las personas, el <span class="highlight">Derecho Procesal es el conjunto de normas que hacen efectiva la aplicación del derecho sustancial</span> cuando existe un conflicto.</p>
+            
+            <h2>Naturaleza y Características</h2>
+            <ul>
+                <li><strong>Carácter Instrumental:</strong> El proceso no es un fin en sí mismo, sino un instrumento (un medio) para proteger y hacer valer el derecho sustancial.</li>
+                <li><strong>Función Pública:</strong> La administración de justicia es una función pública del Estado, consagrada en el Art. 228 de la Constitución Política y en la Ley Estatutaria de Administración de Justicia. Implica decisiones independientes, actuaciones públicas y la prevalencia del derecho sustancial.</li>
+                <li><strong>Derecho Público vs Privado:</strong> El derecho procesal es de orden público; las normas procesales son de obligatorio cumplimiento y, por regla general, la voluntad de las partes está limitada (ej. no pueden alterar las reglas de competencia salvo excepciones de prorrogabilidad).</li>
+            </ul>
+
+            <h2>¿Qué regula el Derecho Procesal?</h2>
+            <ol>
+                <li>Quiénes son las <strong>autoridades encargadas</strong> de resolver los conflictos (Jurisdicción).</li>
+                <li>Cuáles son los <strong>mecanismos y pasos</strong> para resolver esos conflictos (El proceso en sí).</li>
+            </ol>
+
+            <h2>Fuentes del Derecho Procesal</h2>
+            <ul>
+                <li>La Constitución Política.</li>
+                <li>La Ley procesal (cuyo contenido es determinante).</li>
+                <li>Los Principios generales del derecho procesal.</li>
+                <li>La Jurisprudencia y el precedente (Vertical: acatar al superior; Horizontal: coherencia con decisiones propias o de pares).</li>
+                <li>La Doctrina.</li>
+                <li>La voluntad de las partes (muy limitada a casos específicos).</li>
+            </ul>
+        </div>
+
+        <!-- TEMA 2 -->
+        <div id="t2" class="glass-panel">
+            <h1>2. Principios y Sistemas Procesales</h1>
+            
+            <h2>Principios del Derecho Procesal</h2>
+            <p>Los principios sirven como guía legislativa, interpretativa y para colmar vacíos (lagunas). Los principales en Colombia (según el CGP) son:</p>
+            <ul>
+                <li><strong>Debido Proceso:</strong> Nadie puede ser juzgado sino conforme a las leyes preexistentes, ante juez competente y observando las formas propias de cada juicio.</li>
+                <li><strong>Economía Procesal (Art 42, num 1 CGP):</strong> Lograr los mayores resultados con el menor desgaste judicial posible.</li>
+                <li><strong>Igualdad (Art 4 CGP):</strong> Mismas oportunidades y trato para las partes.</li>
+                <li><strong>Lealtad (Art 78 CGP):</strong> Actuar con probidad y buena fe. Sanciona el abuso del derecho (usar el derecho para afectar a otro).</li>
+                <li><strong>Publicidad (Art 228 CP, Art 3 CGP):</strong> Las actuaciones son públicas para garantizar transparencia y control ciudadano (aunque existen excepciones de reserva legal).</li>
+                <li><strong>Inmediación (Art 6, 42, 107 CGP):</strong> El juez debe estar presente en la práctica de todas las pruebas y actuaciones procesales. Excepción: comisión procesal (cuando la actuación es fuera de su sede).</li>
+                <li><strong>Oralidad (Art 3 CGP):</strong> El proceso se desarrolla principalmente de forma verbal a través de audiencias.</li>
+                <li><strong>Independencia e Imparcialidad:</strong> Sin presiones de otras ramas (independencia) y sin interés o relación con las partes o el objeto (imparcialidad).</li>
+            </ul>
+
+            <h2>Sistemas Procesales</h2>
+            <p>En Colombia, rige un sistema procesal <strong>Mixto</strong>, que combina elementos de dos sistemas clásicos:</p>
+            <div class="alert-box">
+                <strong>1. Sistema Dispositivo:</strong> El inicio, la causa, la aportación de pruebas y el impulso procesal dependen exclusivamente de <strong>las partes</strong>. El juez asume un rol vigilante y pasivo.
+                <br><br>
+                <strong>2. Sistema Inquisitivo:</strong> El inicio, la causa, las pruebas y el impulso procesal dependen del <strong>juez</strong> (de oficio). Las partes son vistas como "invitadas" o sujetos de investigación.
+            </div>
+            <p><em>Nota: En materia civil colombiana predomina el principio dispositivo, pero el juez tiene amplios poderes de dirección e impulso (inquisitivos) una vez iniciada la demanda.</em></p>
+            <p><strong>Diferencia clave:</strong> Prescripción ≠ Caducidad. La caducidad es la muerte del derecho de acción por el paso del tiempo, le cierra la puerta al inicio del proceso judicial. Es un presupuesto procesal.</p>
+        </div>
+
+        <!-- TEMA 3 -->
+        <div id="t3" class="glass-panel">
+            <h1>3. La Jurisdicción</h1>
+            <h2>Concepto</h2>
+            <p>La jurisdicción es la <strong>función o capacidad del Estado</strong> para administrar justicia y resolver conflictos con fuerza de cosa juzgada. Aunque la jurisdicción es una sola (emanada de la soberanía), para efectos prácticos se divide en diversas jurisdicciones o especialidades (Ordinaria -civil, laboral, penal, familia-, Contencioso Administrativa, Constitucional, Especiales).</p>
+
+            <h2>Jurisdicción por Autoridades Administrativas</h2>
+            <p>Por regla general los jueces administran justicia. Sin embargo, el legislador permite excepcionalmente otorgar funciones jurisdiccionales a autoridades administrativas (Ej. Superintendencias: Industria y Comercio, Sociedades, Financiera).</p>
+            <ul>
+                <li>Se ejerce a <strong>prevención</strong>: El demandante escoge si acude al Juez Civil correspondiente o a la Superintendencia.</li>
+                <li>Una vez el demandante elige y presenta la demanda, "previene" a la otra autoridad, la cual pierde competencia para conocer de ese asunto.</li>
+                <li>El trámite es idéntico: aplican las normas del Código General del Proceso (CGP).</li>
+                <li><strong>Impugnación:</strong> Si hay recurso de apelación contra una decisión de la autoridad administrativa, este NO va a la jurisdicción contencioso-administrativa, sino al <strong>juez superior</strong> del juez que hubiera sido competente (Ej. si era competencia de Juez Civil Municipal, la apelación va al Juez Civil del Circuito). Si es mínima cuantía, es de única instancia.</li>
+            </ul>
+
+            <h2>Arbitraje</h2>
+            <p>Los particulares también pueden administrar justicia transitoriamente como árbitros. Su competencia nace del <strong>contrato o pacto arbitral</strong>.
+            <br>Existen dos formas de pacto arbitral:</p>
+            <ul>
+                <li><strong>Cláusula compromisoria:</strong> Pacto incluido dentro de otro contrato para problemas futuros.</li>
+                <li><strong>Compromiso:</strong> Pacto que se hace cuando la controversia ya existe.</li>
+            </ul>
+            <p>El documento final o sentencia emitida por los árbitros se denomina <strong>laudo arbitral</strong>.</p>
+        </div>
+
+        <!-- TEMA 4 -->
+        <div id="t4" class="glass-panel">
+            <h1>4. Factores de Atribución de Competencia (Reporte Exhaustivo)</h1>
+            <p>La <strong>competencia</strong> es la medida, porción o fragmento de la jurisdicción asignada a un juez específico para conocer de un asunto determinado. La competencia es, en principio, inmodificable (perpetuatio jurisdictionis) una vez admitida la demanda, salvo excepciones taxativas. Tampoco el juez puede desprenderse de ella una vez ha abocado conocimiento, salvo por la cuantía.</p>
+
+            <h2>Los 4 Factores de Competencia</h2>
+
+            <h3>A. Factor Objetivo</h3>
+            <p>Se divide en dos elementos que determinan qué tipo de juez conoce en primera instancia:</p>
+            <ul>
+                <li><strong>1. La Naturaleza del Asunto (Materia):</strong> Es el tema sustancial que se discute. <br><span class="highlight">REGLA DE ORO: La materia prima sobre la cuantía.</span> Si una norma estipula que un juez específico conoce por materia, no importa el valor económico, ese juez conocerá el asunto. (Ej: Los jueces de familia conocen casi todo por materia, Art. 21 y 22 CGP, excepto sucesiones que dependen de la cuantía. Ej: Propiedad intelectual la conocen los Jueces Civiles de Circuito en única instancia según el Art 19).</li>
+                <li><strong>2. La Cuantía (Valor económico):</strong>
+                    <ul>
+                        <li><em>Mínima cuantía:</em> Conoce el Juez Municipal en única instancia (no hay apelación).</li>
+                        <li><em>Menor cuantía:</em> Conoce el Juez Municipal en primera instancia.</li>
+                        <li><em>Mayor cuantía:</em> Conoce el Juez de Circuito en primera instancia.</li>
+                    </ul>
+                </li>
+            </ul>
+
+            <h3>B. Factor Subjetivo</h3>
+            <p>Atiende a la <strong>calidad de las partes</strong> involucradas en el proceso. Modifica o altera las reglas generales de competencia objetiva y territorial. Por ejemplo, si en el proceso interviene un Estado extranjero o agentes diplomáticos, la competencia varía privativamente y asciende jerárquicamente.</p>
+
+            <h3>C. Factor Funcional</h3>
+            <p>Distribuye la competencia de manera <strong>vertical</strong> o jerárquica. Determina qué juez conoce de los recursos (apelación, casación), de las consultas y de otros trámites según la etapa del proceso. Define quién es el <em>A quo</em> (juez de primera instancia) y el <em>Ad quem</em> (juez superior que revisa).</p>
+            <p><em>Ejemplo clave:</em> Una apelación en contra del Juez Municipal la conoce el Juez Civil del Circuito. Si se presenta el recurso ante un superior incorrecto y vence el plazo (5 días), el recurso se declara desierto.</p>
+
+            <h3>D. Factor Territorial</h3>
+            <p>Distribuye la competencia de manera <strong>horizontal</strong> en el espacio geográfico. Determina en qué ciudad o municipio se debe presentar la demanda. Opera mediante reglas llamadas "Fueros":</p>
+            <ul>
+                <li><strong>Fueros Privativos:</strong> Son exclusivos y obligatorios (Ej. En derechos reales sobre inmuebles, es privativo el lugar donde está ubicado el bien).</li>
+                <li><strong>Fueros Concurrentes:</strong> Ofrecen opciones al demandante. Si hay más de un fuero aplicable (Ej. domicilio del demandado y lugar de cumplimiento del contrato), <span class="highlight">el demandante escoge</span> dónde demandar.
+                <br><em>Nota vital:</em> La voluntad de las partes para fijar competencia territorial (ej. "domicilio contractual" pactado en un documento) <strong>se entenderá por no escrita</strong>, pues la ley procesal es de orden público.</li>
+            </ul>
+
+            <div class="alert-box">
+                <h2>Reglas de Prorrogabilidad e Improrrogabilidad</h2>
+                <p>¿Qué pasa si un juez conoce un caso que no le corresponde?</p>
+                <ul>
+                    <li><strong>IMPRORROGABLE:</strong> La Jurisdicción, el Factor Subjetivo y el Factor Funcional. Si el juez asume conocimiento faltando a estos factores, su actuación genera <strong>NULIDAD</strong> insaneable de la sentencia.</li>
+                    <li><strong>PRORROGABLE:</strong> El Factor Territorial y el Factor Objetivo (Cuantía). Si las partes no alegan la incompetencia (excepción previa), el juez queda "prorrogado" (se vuelve competente) y el proceso es válido.</li>
+                </ul>
+                <p><strong>Alteración de la cuantía (excepción a la inmodificabilidad):</strong> La cuantía SÍ puede alterar la competencia a mitad del proceso si se da por: 1) Reforma de la demanda, 2) Acumulación de procesos, 3) Acumulación de demandas. <br><em>Regla estricta:</em> Esto SOLO opera cuando el juez inicial es Municipal, remitiendo el proceso al Juez de Circuito. No aplica al revés.</p>
+            </div>
+
+            <h2>Conflictos de Competencia e Impedimentos</h2>
+            <p><strong>Conflicto entre Jurisdicciones:</strong> Si un juez civil remite un caso a un juez administrativo y este tampoco acepta, se genera un conflicto de jurisdicciones. Este conflicto <span class="highlight">DEBE ser resuelto por la Corte Constitucional</span>.</p>
+            <p><strong>Impedimentos y Recusaciones:</strong> Mecanismos para garantizar la imparcialidad. Si el Juez A se declara impedido y remite al Juez Superior, y el Superior NO acepta el impedimento, el Juez A debe retomar la competencia. Igual mecanismo opera en las recusaciones promovidas por la parte.</p>
+        </div>
+
+        <!-- TEMA 5 -->
+        <div id="t5" class="glass-panel">
+            <h1>5. Sujetos Procesales</h1>
+            <p>Toda persona o entidad que interviene en el proceso. Es indispensable diferenciar <strong>Sujetos</strong> de <strong>Partes</strong>.
+            <br><strong>Parte:</strong> Es todo aquel que formula una pretensión o frente a quien se formula, teniendo un interés directo en ella. (El demandante y el demandado).</p>
+
+            <h2>Requisitos para actuar en el proceso</h2>
+            <ol>
+                <li><strong>Capacidad para ser parte (Capacidad de goce):</strong> Aptitud legal para ser titular de derechos y obligaciones. Toda persona natural o jurídica la tiene.</li>
+                <li><strong>Capacidad procesal (Capacidad de ejercicio):</strong> Capacidad de comparecer por sí mismo al proceso. <br><span class="highlight">OJO: La persona jurídica NO tiene capacidad procesal por sí misma, debe acudir a través de su Representante Legal (persona natural).</span> Los menores actúan por medio de sus padres/tutores.</li>
+                <li><strong>Legitimación en la causa:</strong> Es la relación existente entre las partes del proceso y el derecho sustancial. Se analiza y resuelve en la <em>sentencia</em>. Se divide en:
+                    <ul>
+                        <li><strong>Formal o Procesal:</strong> Debe existir correlación entre quien figura como demandante/demandado en el papel y quien acude al proceso.</li>
+                        <li><strong>Material:</strong> Las partes deben pertenecer verdaderamente a la relación sustancial discutida (ser el titular real del derecho o el responsable real de la obligación).</li>
+                    </ul>
+                </li>
+                <li><strong>Derecho de postulación:</strong> Es la necesidad legal de comparecer al proceso a través de un abogado titulado e inscrito, salvo excepciones de mínima cuantía.</li>
+            </ol>
+        </div>
+
+        <!-- TEMA 6 -->
+        <div id="t6" class="glass-panel">
+            <h1>6. Partes Plurales (Litisconsorcio) y Partes Secundarias</h1>
+
+            <h2>Litisconsorcio (Pluralidad de Partes)</h2>
+            <p>Se presenta cuando hay varios demandantes o varios demandados. El análisis clave para determinar el tipo de litisconsorcio es: <em>¿Es la misma relación sustancial? ¿La sentencia debe ser uniforme para todos?</em></p>
+            
+            <ul>
+                <li><strong>Litisconsorcio Facultativo (Acumulación de procesos):</strong> Hay una pluralidad de partes pero se trata de <strong>relaciones sustanciales diferentes</strong> que, por economía procesal, se tramitan juntas. <br><em>Efecto:</em> Cada parte tiene libertad de configuración (actúan independientemente) y el juez puede dictar <strong>sentencias diferentes</strong> para cada uno. (Ej. Víctimas diferentes de un mismo accidente de tránsito demandan al conductor).</li>
+                <li><strong>Litisconsorcio Necesario:</strong> Se trata de una <strong>misma relación jurídica sustancial</strong> inescindible (no se puede dividir). <br><em>Efecto:</em> La sentencia DEBE ser uniforme para todos, si falta uno el proceso es nulo. Principio de comunidad de la prueba. (Ej. Nulidad de un contrato de compraventa, deben estar vendedor y comprador).</li>
+                <li><strong>Litisconsorcio Cuasinecesario:</strong> Es una relación sustancial única pero la ley permite que uno solo demande o sea demandado, aunque los efectos de la sentencia cobijarán a los demás, hayan intervenido o no.</li>
+            </ul>
+
+            <h2>Partes Secundarias (Terceros)</h2>
+            <p>Sujetos que entran a un proceso ya iniciado, ya sea para ayudar a una parte, hacer valer un derecho propio (tercería) o ser vinculados por responsabilidad.</p>
+            <ul>
+                <li><strong>Llamamiento en Garantía (Art. 64 CGP) - MUY IMPORTANTE:</strong> Permite a una parte pedir que se vincule a un tercero que tiene una relación contractual o legal (ej. aseguradora) para que lo indemnice o responda por él si pierde. 
+                    <ul>
+                        <li>Ambas partes pueden ejercerlo (demandante en la demanda, demandado en la contestación).</li>
+                        <li>Requiere aportar <em>prueba sumaria</em> (prueba no controvertida aún) del vínculo o contrato.</li>
+                        <li><strong>Economía Procesal:</strong> El juez primero resuelve el conflicto original, y en la MISMA sentencia decide sobre el llamamiento.</li>
+                        <li>Se pueden llamar a varias partes en garantía.</li>
+                    </ul>
+                </li>
+                <li><strong>Llamamiento al Verdadero Poseedor:</strong> Cuando se demanda a quien tiene la cosa (tenedor), y este advierte que no es el poseedor legal, vinculando al real.</li>
+            </ul>
+        </div>
+
+        <!-- JURISPRUDENCIA -->
+        <div id="juris" class="glass-panel">
+            <h1>⚖️ Análisis Jurisprudencial</h1>
+            <p>Se estudian tres decisiones judiciales clave para comprender los conceptos procesales en su aplicación práctica.</p>
+
+            <div class="dash-card" style="text-align: left; margin-bottom: 20px;">
+                <h3 style="color: #0277bd;">1. Sentencia CSJ, Sala Civil - 4 de mayo de 1999 (Caso DIAN vs. Aseguradora)</h3>
+                <p><strong>Problema Jurídico:</strong> ¿Puede la administración (la DIAN en este caso) privilegiar el cumplimiento estricto de una formalidad procesal, imponiendo una sanción, cuando está plenamente demostrado materialmente que el hecho sí ocurrió (llegada de la mercancía al puerto)? <br><em>O en versión procesal:</em> ¿El procedimiento procesal puede imponerse sobre la verdad y el derecho sustancial?</p>
+                <p><strong>Criterios del Fallo:</strong> La Corte Suprema analizó el Artículo 228 de la Constitución, que ordena dar <strong>prevalencia al derecho sustancial</strong>. El funcionario de la DIAN aplicó una interpretación literal y aislada que resultaba en un fraude a la realidad. El orden aduanero permaneció indemne. Imponer la sanción quebrantaba el principio de justicia.</p>
+                <p><strong>Decisión:</strong> Concedió la acción de tutela por violación al debido proceso. Ordenó a la DIAN valorar el documento probatorio (que ignoraron) y revocar la sanción sobre la póliza, dándole prevalencia al derecho sustancial sobre las formas.</p>
+            </div>
+
+            <div class="dash-card" style="text-align: left; margin-bottom: 20px;">
+                <h3 style="color: #0277bd;">2. Sentencia C-156 de 2013 (Corte Constitucional)</h3>
+                <p><strong>Problema Jurídico Central (en el marco procesal):</strong> El alcance del artículo 116 de la Constitución Política frente a la <strong>atribución de facultades jurisdiccionales a autoridades administrativas</strong> (Superintendencia de Sociedades, Financiera, Industria y Comercio, Min. Justicia).</p>
+                <p><strong>Criterios del Fallo:</strong> La Corte abordó las reglas jurisprudenciales sobre cómo estas entidades administrativas pueden actuar como jueces de manera excepcional. (Nota: El análisis también se enfrascó en un debate sobre el vicio formal de "unidad de materia" en la Ley 1564 de 2012 / CGP, determinando si era un vicio material o formal).</p>
+                <p><strong>Decisión (Aclaración conceptual):</strong> Reafirma que la transferencia de funciones jurisdiccionales a superintendencias es válida constitucionalmente, siempre que se ciña al debido proceso, operando como una jurisdicción paralela y especializada donde la impugnación o apelación sigue las reglas del CGP frente a los jueces superiores ordinarios, no frente a la jurisdicción contenciosa.</p>
+            </div>
+
+            <div class="dash-card" style="text-align: left;">
+                <h3 style="color: #0277bd;">3. Sentencia 23 de enero de 2003 (Mención en apuntes)</h3>
+                <p><em>(Contexto extraído de las reglas del CGP y de competencia referidas en las fuentes adjuntas):</em></p>
+                <p><strong>Problema Jurídico/Criterio:</strong> Relacionado estrechamente con la inderogabilidad y orden público de las normas de competencia, específicamente la nulidad por falta de jurisdicción o competencia funcional. La jurisprudencia reitera de forma constante que la voluntad de las partes no puede crear competencia donde la ley no la otorga (salvo factor territorial prorrogable).</p>
+            </div>
+        </div>
+
+        <!-- FLASHCARDS -->
+        <div id="flashcards" class="glass-panel">
+            <h1>🗂️ Tarjetas Didácticas (Flashcards)</h1>
+            <p>Haz clic en las tarjetas para girarlas y revelar la respuesta. ¡Útiles para memorizar antes del examen!</p>
+            <div class="flashcard-container" id="fc-container">
+                <!-- Inyectadas por JS -->
+            </div>
+        </div>
+
+        <!-- QUIZ / SIMULADOR -->
+        <div id="quiz" class="glass-panel">
+            <h1>📝 Simulador de Examen (30 Preguntas)</h1>
+            <p>Evaluación con alta rigurosidad enfocada en los factores de atribución de competencia, litisconsorcio y jurisprudencia.</p>
+            
+            <div id="quiz-ui" class="quiz-container">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <h3>Pregunta <span id="q-current">1</span> de 30</h3>
+                    <span style="background: var(--glass-border); padding: 5px 15px; border-radius: 20px;">Puntaje: <span id="q-score">0</span></span>
+                </div>
+                
+                <div class="question-card">
+                    <h2 id="q-text" style="font-size: 1.2rem;">Cargando pregunta...</h2>
+                    
+                    <button class="hint-btn" onclick="toggleHint()">💡 Mostrar pista</button>
+                    <div id="q-hint" class="hint-text">Pista aquí</div>
+
+                    <ul id="q-options" class="options-list">
+                        <!-- Options injected by JS -->
+                    </ul>
+                </div>
+
+                <div style="display: flex; justify-content: space-between; margin-top: 10px;">
+                    <button id="btn-prev" class="action-btn" onclick="prevQuestion()" disabled>⬅️ Anterior</button>
+                    <button id="btn-next" class="action-btn" onclick="nextQuestion()">Siguiente ➡️</button>
+                </div>
+            </div>
+
+            <div id="quiz-result" style="display: none; text-align: center; margin-top: 20px;">
+                <h2>¡Simulador Completado!</h2>
+                <h1 style="font-size: 4rem; color: #4caf50;" id="final-score">0/30</h1>
+                <p id="final-msg">Sigue repasando los factores de competencia.</p>
+                <button class="action-btn" style="margin-top: 20px;" onclick="resetQuiz()">🔄 Reiniciar Simulador</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // --- NAVIGATION LOGIC ---
+        function showView(viewId) {
+            // Hide all
+            document.querySelectorAll('.glass-panel').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.menu-btn, .nav-btn').forEach(el => el.classList.remove('active-menu'));
+            
+            // Show selected
+            document.getElementById(viewId).classList.add('active');
+            
+            // Find button and add active styling (basic matching)
+            event.currentTarget.classList.add('active-menu');
+        }
+
+        // --- FLASHCARDS LOGIC ---
+        const flashcardsData = [
+            { front: "¿Cuál es el concepto fundamental que origina el D. Procesal?", back: "El Conflicto." },
+            { front: "¿Prevalece el derecho sustancial o el procesal?", back: "El derecho sustancial (Art. 228 CP, Sentencia CSJ 4 mayo 1999)." },
+            { front: "Diferencia entre Litisconsorcio Facultativo y Necesario", back: "Facultativo: Varias relaciones sustanciales. Sentencias pueden ser distintas. Necesario: Una sola relación sustancial inescindible. Sentencia debe ser uniforme." },
+            { front: "¿Qué factores de competencia son IMPRORROGABLES?", back: "Jurisdicción, Factor Subjetivo y Factor Funcional." },
+            { front: "¿Quién resuelve el conflicto entre jurisdicciones?", back: "La Corte Constitucional." },
+            { front: "¿La persona jurídica tiene capacidad procesal?", back: "NO. Debe acudir a través de su Representante Legal (persona natural)." },
+            { front: "Regla de oro de competencia entre Materia y Cuantía", back: "La MATERIA siempre prima sobre la CUANTÍA." },
+            { front: "¿Qué es el llamamiento en garantía?", back: "Vincular a un tercero (ej. aseguradora) por ley o contrato para que responda o indemnice en caso de perder. Requiere prueba sumaria (Art 64 CGP)." },
+            { front: "Competencia 'a prevención' (Superintendencias)", back: "El demandante elige si demanda ante el Juez Civil o la Superintendencia. El primero que reciba, previene al otro." },
+            { front: "¿Qué altera la competencia de la cuantía a mitad de proceso?", back: "Reforma de demanda, acum. de procesos, acum. de demandas. SOLO pasa del juez Municipal al de Circuito." }
+        ];
+
+        function renderFlashcards() {
+            const container = document.getElementById('fc-container');
+            container.innerHTML = '';
+            flashcardsData.forEach(card => {
+                const el = document.createElement('div');
+                el.className = 'flashcard';
+                el.onclick = () => el.classList.toggle('flipped');
+                el.innerHTML = `
+                    <div class="fc-face fc-front">${card.front}</div>
+                    <div class="fc-face fc-back">${card.back}</div>
+                `;
+                container.appendChild(el);
+            });
+        }
+        renderFlashcards();
+
+        // --- QUIZ LOGIC (30 EXHAUSTIVE QUESTIONS) ---
+        const quizData = [
+            // COMPETENCIA (Factores, Prorrogabilidad, Autoridades Administrativas)
+            {
+                q: "1. Si una norma procesal establece que un determinado juez debe conocer un asunto debido al tema discutido, sin importar el valor económico, ¿A qué factor de competencia corresponde?",
+                options: ["Factor Funcional", "Factor Objetivo por la materia", "Factor Objetivo por la cuantía", "Factor Subjetivo"],
+                a: 1,
+                hint: "Recuerda la regla de oro: La materia prima sobre..."
+            },
+            {
+                q: "2. Juan demanda a Pedro. Juan tiene la opción de presentar la demanda en el domicilio de Pedro o en el lugar donde se cumplió el contrato. Esto es un ejemplo de:",
+                options: ["Fuero privativo", "Fuero concurrente", "Conflicto de jurisdicción", "Litisconsorcio facultativo"],
+                a: 1,
+                hint: "El demandante puede 'escoger' entre varias opciones válidas horizontalmente."
+            },
+            {
+                q: "3. En un proceso civil, el demandante pactó en el contrato que 'cualquier controversia será resuelta únicamente por los jueces de Bogotá', pero la ley indica otra cosa. ¿Qué efecto tiene esta cláusula?",
+                options: ["Es válida por autonomía de la voluntad", "Es nula pero el juez la acepta", "Se entenderá por NO escrita, la ley es de orden público", "Delega la competencia a un árbitro"],
+                a: 2,
+                hint: "La voluntad de las partes en temas territoriales tiene límites estrictos."
+            },
+            {
+                q: "4. ¿Cuáles de los siguientes factores de atribución de competencia son IMPRORROGABLES y generan nulidad insaneable si se violan?",
+                options: ["Territorial y Cuantía", "Subjetivo, Funcional y la Jurisdicción", "Solo la Jurisdicción", "Materia y Territorial"],
+                a: 1,
+                hint: "Son tres elementos que atentan directamente contra el orden jerárquico y estatal del juez."
+            },
+            {
+                q: "5. Se dicta una sentencia por un juez de circuito cuando, por jerarquía, debía dictarla el tribunal en apelación. ¿Qué tipo de competencia se vulneró y es prorrogable?",
+                options: ["Factor funcional - Improrrogable", "Factor funcional - Prorrogable", "Factor objetivo - Improrrogable", "Factor subjetivo - Prorrogable"],
+                a: 0,
+                hint: "La distribución vertical de apelaciones (A quo / Ad quem) es estricta."
+            },
+            {
+                q: "6. Si el demandante decide interponer su demanda de competencia desleal ante la Superintendencia de Industria y Comercio en vez del Juez Civil, decimos que la Superintendencia asume la competencia a:",
+                options: ["Prevención", "Perpetuidad", "Prórroga", "Obligación material"],
+                a: 0,
+                hint: "El que primero la recibe, excluye al otro."
+            },
+            {
+                q: "7. Si se apela la decisión de la Superintendencia de Sociedades actuando en funciones jurisdiccionales (en un proceso que originalmente conocería el Juez Municipal), ¿Quién resuelve la apelación?",
+                options: ["El Tribunal Contencioso Administrativo", "El Consejo de Estado", "El Juez Civil del Circuito", "La misma Superintendencia"],
+                a: 2,
+                hint: "Se resuelve ante el superior del juez ordinario que hubiera sido competente."
+            },
+            {
+                q: "8. ¿En qué escenario se puede alterar (modificar) la competencia una vez iniciada la demanda, específicamente por el factor objetivo (cuantía)?",
+                options: ["Cuando la cuantía baja por desistimiento", "Reforma de demanda o acumulación, pasando del Juez Municipal al de Circuito", "Reforma de demanda, pasando del de Circuito al Municipal", "Nunca, la perpetuatio jurisdictionis es absoluta en cuantía"],
+                a: 1,
+                hint: "La alteración solo opera 'hacia arriba' jerárquicamente en primera instancia."
+            },
+            {
+                q: "9. Los Jueces Civiles de Circuito conocen en única instancia sobre procesos de propiedad intelectual. Este es un ejemplo de aplicación del factor:",
+                options: ["Subjetivo", "Objetivo - Materia", "Territorial - Privativo", "Objetivo - Cuantía"],
+                a: 1,
+                hint: "No importa si el libro vale 1 peso o 1 millón, importa el tema del derecho."
+            },
+            {
+                q: "10. ¿Qué entidad debe resolver un conflicto positivo de jurisdicciones entre un juez civil y un juez contencioso administrativo?",
+                options: ["La Corte Suprema de Justicia", "El Consejo Superior de la Judicatura", "La Corte Constitucional", "Un Tribunal Superior conjunto"],
+                a: 2,
+                hint: "Es la entidad guardiana de la Constitución, mencionada explícitamente en el Tema 3."
+            },
+            {
+                q: "11. Si en un proceso civil ordinario interviene como demandado un agente diplomático acreditado, alterando el juez que debe conocer, aplica el factor:",
+                options: ["Subjetivo", "Objetivo", "Territorial", "Funcional"],
+                a: 0,
+                hint: "Se basa en la 'calidad' de la persona involucrada."
+            },
+            {
+                q: "12. La regla general indica que las partes pueden guardar silencio frente a una demanda presentada en una ciudad distinta a la legal. Si no proponen excepción previa, ¿qué fenómeno ocurre?",
+                options: ["Pérdida de competencia", "Nulidad de oficio", "Prorrogabilidad territorial", "Conflicto de competencia"],
+                a: 2,
+                hint: "El juez territorialmente incompetente se vuelve competente."
+            },
+            {
+                q: "13. En procesos de sucesión, la competencia casi siempre viene dada por un cruce entre la materia (familia) y ¿qué otro elemento del factor objetivo?",
+                options: ["El factor subjetivo", "El fuero privativo", "La cuantía", "El factor funcional"],
+                a: 2,
+                hint: "El Art. 21/22 delega por materia, excepto el numeral noveno de sucesiones."
+            },
+            {
+                q: "14. Un Juez (A) se declara impedido. El superior rechaza el impedimento. ¿Qué debe pasar?",
+                options: ["Se asigna a un Juez (B)", "El Juez (A) retoma la competencia", "Sube a la Corte Suprema", "Se anula el proceso"],
+                a: 1,
+                hint: "Revisa el diagrama de la página final de los apuntes sobre impedimentos."
+            },
+            {
+                q: "15. ¿Cuál de los siguientes es un presupuesto para que los árbitros asuman jurisdicción?",
+                options: ["Que haya conflicto de competencia", "Un pacto arbitral (Cláusula compromisoria o compromiso)", "Intervención de la SIC", "Autorización del Juez de Circuito"],
+                a: 1,
+                hint: "Su jurisdicción nace de la voluntad plasmada en un contrato."
+            },
+            
+            // JURISPRUDENCIA & PRINCIPIOS
+            {
+                q: "16. Según la Sentencia de la CSJ del 4 de mayo de 1999 (Caso DIAN), ¿Qué principio se vulneró al sancionar basado solo en una formalidad procesal, ignorando que la mercancía llegó al puerto?",
+                options: ["Prevalencia del derecho sustancial sobre el procesal (Art. 228 CP)", "El principio dispositivo", "La oralidad e inmediación", "La publicidad de las pruebas"],
+                a: 0,
+                hint: "El procedimiento no puede imponerse sobre la verdad material."
+            },
+            {
+                q: "17. Según la jurisprudencia (C-156-13), la atribución de funciones jurisdiccionales a autoridades administrativas (Superintendencias) opera en calidad de:",
+                options: ["Tribunal de cierre definitivo", "Sustituto de la jurisdicción penal", "Jurisdicción excepcional y a prevención bajo reglas del CGP", "Jueces de única instancia invariablemente"],
+                a: 2,
+                hint: "Siguen las mismas normas del Código General del Proceso."
+            },
+            {
+                q: "18. ¿Qué principio procesal exige que el juez asista personalmente a la práctica de las pruebas y diligencias?",
+                options: ["Concentración", "Publicidad", "Lealtad procesal", "Inmediación"],
+                a: 3,
+                hint: "El juez debe estar 'inmediatamente' en contacto con la prueba."
+            },
+            {
+                q: "19. En Colombia, el inicio, impulso probatorio fundamental y fijación de pretensiones dependen de las partes, aunque el juez vigile. Esto caracteriza nuestro sistema como predominantemente:",
+                options: ["Inquisitivo puro", "Mixto, con fuerte tendencia dispositiva", "Acusatorio penal", "Arbitral forzoso"],
+                a: 1,
+                hint: "Combina ambos, pero el motor de inicio son las partes."
+            },
+            {
+                q: "20. La caducidad (a diferencia de la prescripción) funciona procesalmente como:",
+                options: ["Una forma de alterar la cuantía", "Un límite al pacto arbitral", "Una excepción al derecho de acción (cierra la puerta al inicio)", "Un principio probatorio"],
+                a: 2,
+                hint: "Si caduca, ni siquiera puedes empezar el juicio judicial."
+            },
+
+            // SUJETOS Y LITISCONSORCIO
+            {
+                q: "21. ¿Qué tipo de legitimación hace referencia a que las partes dentro del proceso deben ser los verdaderos titulares del derecho discutido o responsables de la obligación?",
+                options: ["Legitimación en la causa Formal", "Legitimación en la causa Material", "Capacidad procesal", "Capacidad para ser parte"],
+                a: 1,
+                hint: "Se refiere al contenido 'real' de la relación sustancial."
+            },
+            {
+                q: "22. La empresa 'Muebles SA' desea demandar. Dado que es persona jurídica, ¿Por qué mecanismo procesal suple su falta de capacidad procesal propia?",
+                options: ["A través de su Representante Legal (persona natural)", "Actuando directamente con su NIT", "A través del factor territorial", "Llamando en garantía al Estado"],
+                a: 0,
+                hint: "Una abstracción jurídica no puede sentarse en una silla judicial."
+            },
+            {
+                q: "23. 50 pasajeros lesionados en un accidente de un mismo bus deciden unirse para demandar a la aseguradora. El juez podría dictar una indemnización diferente para cada uno. Estamos ante un:",
+                options: ["Litisconsorcio Necesario", "Litisconsorcio Cuasinecesario", "Intervención Ad Excludendum", "Litisconsorcio Facultativo"],
+                a: 3,
+                hint: "Son daños distintos, pretensiones independientes acumuladas por economía procesal."
+            },
+            {
+                q: "24. Se busca anular el contrato de compraventa de un inmueble. Por ley, deben comparecer obligatoriamente tanto el comprador como el vendedor o el proceso es nulo. Esto es un:",
+                options: ["Litisconsorcio Necesario", "Llamamiento al verdadero poseedor", "Litisconsorcio Facultativo", "Tercería Excluyente"],
+                a: 0,
+                hint: "La relación sustancial es inescindible, la sentencia debe ser uniforme."
+            },
+            {
+                q: "25. Según el Art. 64 CGP, ¿Qué figura usa una parte para vincular a un tercero que por ley o contrato debe indemnizarlo en caso de perder el pleito?",
+                options: ["Llamamiento al verdadero poseedor", "Sucesión procesal", "Llamamiento en garantía", "Coadyuvancia"],
+                a: 2,
+                hint: "Por ejemplo, citar a tu aseguradora de tránsito."
+            },
+            {
+                q: "26. Para que el juez acepte el Llamamiento en Garantía, la parte que llama debe adjuntar con la solicitud:",
+                options: ["La confesión del tercero", "Una prueba sumaria del vínculo (contrato/ley)", "El pago de la cuantía", "El laudo arbitral"],
+                a: 1,
+                hint: "Prueba no controvertida que demuestre por qué el tercero debe responder."
+            },
+            {
+                q: "27. ¿En qué momento procesal se resuelve de fondo la responsabilidad de quien fue llamado en garantía?",
+                options: ["Antes de notificar la demanda principal", "En un proceso separado años después", "En la MISMA sentencia que decide el pleito principal", "Mediante recurso de apelación exclusivo"],
+                a: 2,
+                hint: "Por el principio de economía procesal, todo se cierra al final en un solo acto."
+            },
+            {
+                q: "28. Un abogado inicia un proceso, cumpliendo el requisito legal de comparecer por medio de un profesional del derecho. A esto se le llama:",
+                options: ["Derecho de postulación", "Legitimación material", "Prevalencia sustancial", "Arbitraje"],
+                a: 0,
+                hint: "Es el derecho (y deber) de 'postular' pretensiones ante el juez con idoneidad."
+            },
+            {
+                q: "29. Cuando se presenta una acumulación de procesos (dos procesos andando que el juez une en uno), procesalmente esto da origen a un:",
+                options: ["Litisconsorcio Necesario", "Litisconsorcio Facultativo", "Rechazo de plano", "Fallo inhibitorio"],
+                a: 1,
+                hint: "Se unen por economía, pero siguen siendo relaciones independientes."
+            },
+            {
+                q: "30. ¿Qué figura procesal (parte secundaria) se configura si un accionante demanda la restitución de un bien a Juan, y Juan responde 'yo solo soy el celador (tenedor), el dueño es Pedro'?",
+                options: ["Llamamiento al verdadero poseedor", "Llamamiento en garantía", "Litisconsorcio necesario forzoso", "Desistimiento tácito"],
+                a: 0,
+                hint: "Su nombre describe exactamente la acción de buscar al 'titular' del bien."
+            }
+        ];
+
+        let currentQIndex = 0;
+        let score = 0;
+        let answeredQuestions = new Set(); // To prevent double scoring
+
+        function loadQuestion() {
+            const q = quizData[currentQIndex];
+            document.getElementById('q-current').innerText = currentQIndex + 1;
+            document.getElementById('q-text').innerText = q.q;
+            document.getElementById('q-hint').innerText = q.hint;
+            document.getElementById('q-hint').style.display = 'none';
+
+            const optsList = document.getElementById('q-options');
+            optsList.innerHTML = '';
+            
+            q.options.forEach((opt, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(index, btn);
+                // If already answered, show state but disable clicks
+                if (answeredQuestions.has(currentQIndex)) {
+                    btn.disabled = true;
+                    if (index === q.a) btn.classList.add('correct');
+                }
+                optsList.appendChild(btn);
+            });
+
+            document.getElementById('btn-prev').disabled = currentQIndex === 0;
+            const btnNext = document.getElementById('btn-next');
+            btnNext.innerText = currentQIndex === quizData.length - 1 ? 'Finalizar 🏆' : 'Siguiente ➡️';
+        }
+
+        function toggleHint() {
+            const hintEl = document.getElementById('q-hint');
+            hintEl.style.display = hintEl.style.display === 'none' ? 'block' : 'none';
+        }
+
+        function checkAnswer(selectedIndex, btnElement) {
+            if (answeredQuestions.has(currentQIndex)) return; // Already answered
+
+            const correctIndex = quizData[currentQIndex].a;
+            const allBtns = document.getElementById('q-options').children;
+
+            if (selectedIndex === correctIndex) {
+                btnElement.classList.add('correct');
+                score++;
+                document.getElementById('q-score').innerText = score;
+            } else {
+                btnElement.classList.add('wrong');
+                allBtns[correctIndex].classList.add('correct'); // Show correct
+            }
+
+            // Disable all buttons for this question
+            for (let btn of allBtns) {
+                btn.disabled = true;
+                btn.style.cursor = 'default';
+            }
+            
+            answeredQuestions.add(currentQIndex);
+        }
+
+        function nextQuestion() {
+            if (currentQIndex < quizData.length - 1) {
+                currentQIndex++;
+                loadQuestion();
+            } else {
+                finishQuiz();
+            }
+        }
+
+        function prevQuestion() {
+            if (currentQIndex > 0) {
+                currentQIndex--;
+                loadQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            document.getElementById('quiz-ui').style.display = 'none';
+            document.getElementById('quiz-result').style.display = 'block';
+            document.getElementById('final-score').innerText = `${score} / 30`;
+            
+            let msg = "¡Sigue repasando los factores de competencia!";
+            if(score > 25) msg = "¡Excelente nivel! Estás listo para el parcial de D. Procesal I.";
+            else if(score > 18) msg = "Buen nivel, repasa la diferencia entre cuantía y materia.";
+            document.getElementById('final-msg').innerText = msg;
+        }
+
+        function resetQuiz() {
+            currentQIndex = 0;
+            score = 0;
+            answeredQuestions.clear();
+            document.getElementById('q-score').innerText = '0';
+            document.getElementById('quiz-ui').style.display = 'flex';
+            document.getElementById('quiz-result').style.display = 'none';
+            loadQuestion();
+        }
+
+        // Init
+        loadQuestion();
+
+    </script>
+</body>
+</html>
